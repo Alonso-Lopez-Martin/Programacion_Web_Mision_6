@@ -1,8 +1,9 @@
 'use client';
 
-// Cliente porque necesita `usePathname` para marcar la sección actual con aria-current.
+// Cliente: `useSelectedLayoutSegments` da la ruta activa bajo el layout raíz para marcar la
+// sección con aria-current, sin analizar el pathname con una expresión regular a mano.
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useSelectedLayoutSegments } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
@@ -13,15 +14,18 @@ interface NavLinkProps {
   highlight?: boolean;
 }
 
-export function isActivePath(pathname: string, href: string, exact = false): boolean {
-  if (exact || href === '/') return pathname === href;
-  if (href === '/observaciones') return pathname === href || /^\/observaciones\/(?!nueva$)[^/]+$/.test(pathname);
-  return pathname === href || pathname.startsWith(`${href}/`);
+// La galería (/observaciones) queda activa también en una ficha, pero no en «nueva»; «nueva»
+// activa su propio enlace; el inicio solo en «/».
+export function isActiveSegment(segments: string[], href: string, exact = false): boolean {
+  if (exact || href === '/') return segments.length === 0;
+  if (href === '/observaciones') return segments[0] === 'observaciones' && segments[1] !== 'nueva';
+  if (href === '/observaciones/nueva') return segments[0] === 'observaciones' && segments[1] === 'nueva';
+  return segments[0] === href.slice(1);
 }
 
-export function NavLink({ href, children, exact, highlight }: NavLinkProps) {
-  const pathname = usePathname();
-  const active = isActivePath(pathname, href, exact);
+export function NavLink({ href, children, exact = false, highlight }: NavLinkProps) {
+  const segments = useSelectedLayoutSegments();
+  const active = isActiveSegment(segments, href, exact);
 
   return (
     <Link
