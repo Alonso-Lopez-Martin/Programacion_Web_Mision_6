@@ -9,8 +9,8 @@ interface ObservationImageProps {
   className?: string;
 }
 
-// Las fotos se guardan como data URL (ya comprimidas): next/image las sirve sin optimizar,
-// pero conserva el `fill` responsive y la carga diferida.
+// Envoltorio sobre next/image con `fill` responsive y carga diferida. Las fotos de las
+// observaciones se sirven como binario desde /api/observations/[id]/image, no como data URL.
 export function ObservationImage({ src, alt, sizes, priority, className }: ObservationImageProps) {
   return (
     <div className={cn('relative overflow-hidden bg-space', className)}>

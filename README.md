@@ -20,7 +20,7 @@ Qué probar:
 
 - **Portada** (`/`): cifras reales del archivo y las últimas capturas.
 - **Galería** (`/observaciones`): filtra por categoría (la URL cambia a `?categoria=...` y se puede compartir). Arriba aparece un registro corrupto de ejemplo bloqueado por Zod (ver «Datos»). Con una categoría inventada (`?categoria=marte`) se muestra un aviso y todas las capturas, igual que el API responde 400.
-- **Ficha** (`/observaciones/<slug>`, p. ej. `/observaciones/saturno-desde-la-luna`): foto, telemetría, visor a tamaño completo, «Corregir datos» (edita título, categoría, lugar o notas) y borrado. Las migas muestran el título de la observación. Con una dirección inventada (`/observaciones/no-existe`) se ve la página 404 propia, y un enlace antiguo con el id técnico (`/observaciones/obs-1794338807231`) redirige (308) a la URL legible.
+- **Ficha** (`/observaciones/<slug>`, p. ej. `/observaciones/saturno-desde-la-luna`): foto, telemetría, visor a tamaño completo, «Corregir datos» (edita título, categoría, lugar o notas) y borrado. Con una dirección inventada (`/observaciones/no-existe`) se ve la página 404 propia, y un enlace antiguo con el id técnico (`/observaciones/obs-1794338807231`) redirige (308) a la URL legible.
 - **Publicar** (`/observaciones/nueva`): envía el formulario vacío para ver el resumen de errores; prueba un smartphone con 90 s de exposición para ver una regla cruzada. Al elegir una foto, se muestra su tamaño antes y después de comprimirla.
 
 ## Rutas y API
@@ -35,9 +35,9 @@ Qué probar:
 | Endpoint | Respuestas |
 |---|---|
 | `GET /api/observations?category=` | 200 `{ observations, corruptedCount }` · 400 si la categoría no existe · 500 si el archivo está dañado |
-| `POST /api/observations` | 201 + cabecera `Location` · 400 con `issues` por campo (JSON mal formado, validación Zod o `id` enviado por el cliente) · 413 si el cuerpo supera 2 MB (se cuentan los bytes que llegan, no solo la cabecera `Content-Length`) · 503 en modo demo |
+| `POST /api/observations` | 201 + cabecera `Location` · 400 con `issues` por campo (JSON mal formado, validación Zod o `id` enviado por el cliente) · 415 si el `Content-Type` no es `application/json` · 413 si el cuerpo supera 2 MB (se cuentan los bytes que llegan, no solo la cabecera `Content-Length`) · 503 en modo demo |
 | `GET /api/observations/[id]` | 200 · 404 si no existe · 409 con `code: CORRUPTED_RECORD` si el registro guardado está corrupto |
-| `PATCH /api/observations/[id]` | 200 con la ficha corregida · 400 (campo no editable, cuerpo vacío, valor no válido o regla cruzada incumplida tras combinar) · 404 · 409 si el registro guardado está corrupto · 413 · 503 en modo demo |
+| `PATCH /api/observations/[id]` | 200 con la ficha corregida · 400 (campo no editable, cuerpo vacío, valor no válido o regla cruzada incumplida tras combinar) · 404 · 409 si el registro guardado está corrupto · 415 · 413 · 503 en modo demo |
 | `DELETE /api/observations/[id]` | 204 sin cuerpo · 404 si no existía · 503 en modo demo |
 | `GET /api/observations/[id]/image` | 200 con la imagen en binario (`image/webp`, `image/jpeg`…) · 404 · 409 si el registro está corrupto |
 
@@ -65,10 +65,7 @@ src/
 │   ├── error.tsx              # límite de error de la portada y del resto de páginas
 │   ├── global-error.tsx       # último recurso si falla el propio layout raíz
 │   ├── observaciones/
-│   │   ├── layout.tsx         # layout anidado: cabecera de sección (migas + estado del archivo)
-│   │   ├── @breadcrumbs/      # slot paralelo: el último elemento de las migas en cada ruta
-│   │   │   ├── default.tsx · page.tsx (categoría) · nueva/page.tsx
-│   │   │   └── [slug]/page.tsx # título real de la ficha
+│   │   ├── layout.tsx         # layout anidado: cabecera de sección (estado del archivo)
 │   │   ├── error.tsx          # error de la sección, con «Reintentar»
 │   │   ├── (galeria)/         # grupo de rutas: el loading.tsx solo afecta a la galería
 │   │   │   ├── page.tsx
@@ -84,7 +81,7 @@ src/
 │   ├── form/                  # ObservationForm + un fieldset por bloque, ErrorSummary, ImageDropzone...
 │   ├── observations/          # tarjetas, ficha, filtro, sección de corruptos, estado vacío, borrado
 │   ├── home/                  # bloques de la portada
-│   ├── layout/                # cabecera, navegación, migas, pie
+│   ├── layout/                # cabecera, navegación, pie
 │   └── ui/                    # Button, Alert
 ├── hooks/                     # useCreateObservation, useUpdateObservation, useDeleteObservation
 └── lib/
@@ -115,7 +112,7 @@ Todo es Server Component salvo lo que necesita estado, eventos o APIs del navega
 | `layout/NavLink` | Marca la sección actual con `usePathname` |
 | `error.tsx`, `global-error.tsx`, `observaciones/error.tsx`, `observaciones/[slug]/error.tsx` | Los límites de error de Next son Client Components (comparten `layout/ErrorPanel`, que también declara `'use client'` porque mueve el foco con `useEffect`/`useRef`) |
 
-El layout de `/observaciones` pinta una cabecera común (`layout/SectionHeader`, Server Component): las migas y el estado del archivo (capturas, países, categorías y registros bloqueados), que se actualiza con `router.refresh()` tras publicar, corregir o borrar. El estado (`layout/ArchiveStatus`) va en su propio `<Suspense>` y, si su lectura falla, se degrada a un aviso discreto: el `error.tsx` de `/observaciones` no envuelve al layout de su mismo segmento, así que un fallo ahí tumbaría toda la sección en lugar de dejar que cada página muestre su propio error con «Reintentar». El último elemento de las migas lo pone cada ruta en el **slot paralelo `@breadcrumbs`**: así la ficha muestra el título real y la miga de sección se define una sola vez (`layout/SectionBreadcrumbs`). La ficha y sus migas comparten la lectura con `cache()` de React. Los hooks de `src/hooks/` importan `client-only`: no son componentes y no necesitan `'use client'`, pero si alguien los importara desde un Server Component el build fallaría. Las tarjetas son Server Components y se pasan como `children` a `DeletableItem`, así el JavaScript del cliente se limita a los botones de borrado. El filtro de categorías son enlaces normales: funciona sin JavaScript.
+El layout de `/observaciones` pinta una cabecera común (`layout/SectionHeader`, Server Component) con el estado del archivo (capturas, países, categorías y registros bloqueados), que se actualiza con `router.refresh()` tras publicar, corregir o borrar. El estado (`layout/ArchiveStatus`) va en su propio `<Suspense>` y, si su lectura falla, se degrada a un aviso discreto: el `error.tsx` de `/observaciones` no envuelve al layout de su mismo segmento, así que un fallo ahí tumbaría toda la sección en lugar de dejar que cada página muestre su propio error con «Reintentar». La ficha comparte la lectura entre `generateMetadata` y la página con `cache()` de React, para no leer ni validar el archivo dos veces. Los hooks de `src/hooks/` importan `client-only`: no son componentes y no necesitan `'use client'`, pero si alguien los importara desde un Server Component el build fallaría. Las tarjetas son Server Components y se pasan como `children` a `DeletableItem`, así el JavaScript del cliente se limita a los botones de borrado. El filtro de categorías son enlaces normales: funciona sin JavaScript.
 
 ## Datos
 

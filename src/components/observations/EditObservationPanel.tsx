@@ -1,8 +1,8 @@
 'use client';
 
 // Cliente: abre y cierra el formulario de corrección y gestiona el foco al guardar o cancelar.
-// Guarda la ficha que devuelve el PATCH: el aviso nombra el título tal como quedó guardado y,
-// si se vuelve a abrir el formulario antes de que llegue el refresco, parte de esos datos.
+// Guarda la ficha que devuelve el PATCH (ya normalizada por Zod) para nombrar el título tal
+// como quedó guardado y partir de esos datos si se reabre el formulario.
 import { PencilLine } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { EditObservationForm } from '@/components/observations/EditObservationForm';
@@ -11,15 +11,9 @@ import type { EditObservationValues } from '@/lib/schemas/observationSchema';
 
 type PanelState = 'closed' | 'editing' | 'saved';
 
-const sameValues = (a: EditObservationValues, b: EditObservationValues) =>
-  (Object.keys(a) as (keyof EditObservationValues)[]).every((key) => a[key] === b[key]);
-
 export function EditObservationPanel({ id, values }: { id: string; values: EditObservationValues }) {
   const [state, setState] = useState<PanelState>('closed');
-  // `before`: los datos que traía la ficha al guardar. Si siguen iguales, el refresco aún no ha
-  // llegado y lo más reciente es la respuesta del PATCH.
-  const [saved, setSaved] = useState<{ result: EditObservationValues; before: EditObservationValues } | null>(null);
-  const latest = saved && sameValues(saved.before, values) ? saved.result : values;
+  const [saved, setSaved] = useState<EditObservationValues | null>(null);
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const savedRef = useRef<HTMLParagraphElement>(null);
 
@@ -32,9 +26,9 @@ export function EditObservationPanel({ id, values }: { id: string; values: EditO
       <div className="rounded-panel border border-border bg-surface-card/70 p-4 sm:p-5">
         <EditObservationForm
           id={id}
-          initialValues={latest}
+          initialValues={saved ?? values}
           onSaved={(result) => {
-            setSaved({ result, before: values });
+            setSaved(result);
             setState('saved');
           }}
           onCancel={() => {
@@ -52,9 +46,9 @@ export function EditObservationPanel({ id, values }: { id: string; values: EditO
         <PencilLine aria-hidden="true" className="size-4" />
         Corregir datos
       </Button>
-      {state === 'saved' && (
+      {state === 'saved' && saved && (
         <p ref={savedRef} tabIndex={-1} role="status" className="text-sm text-success focus:outline-none">
-          Cambios guardados en «{saved?.result.title}»: la ficha ya muestra los datos corregidos.
+          Cambios guardados en «{saved.title}»: la ficha ya muestra los datos corregidos.
         </p>
       )}
     </div>

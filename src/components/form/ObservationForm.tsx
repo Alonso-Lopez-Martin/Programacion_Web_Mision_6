@@ -54,7 +54,6 @@ export function ObservationForm() {
   const [summaryFocusRequest, setSummaryFocusRequest] = useState(0);
   const focusSummary = () => setSummaryFocusRequest((n) => n + 1);
 
-
   const onValid = async (values: ObservationFormValues) => {
     const outcome = await create(values);
     if (outcome.ok) {

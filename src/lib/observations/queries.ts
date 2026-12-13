@@ -48,7 +48,7 @@ export async function resolveObservationParam(param: string) {
 }
 
 // Para Server Components: `cache` comparte el resultado dentro de una misma petición entre
-// generateMetadata, la ficha y sus migas (@breadcrumbs).
+// generateMetadata y la ficha, para no leer ni validar el archivo dos veces.
 export const resolveObservationForRequest = cache(resolveObservationParam);
 
 export type ImageResult =

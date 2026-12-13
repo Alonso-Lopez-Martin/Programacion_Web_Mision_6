@@ -17,11 +17,11 @@ function context(id: string) {
 }
 
 function patchJson(id: string, body: unknown) {
-  return PATCH(new Request(`${BASE}/${id}`, { method: 'PATCH', body: JSON.stringify(body) }), context(id));
+  return PATCH(new Request(`${BASE}/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), context(id));
 }
 
 function postJson(body: unknown) {
-  return POST(new Request(BASE, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }));
+  return POST(new Request(BASE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) }));
 }
 
 describe('Route Handlers de /api/observations', () => {
@@ -98,7 +98,7 @@ describe('Route Handlers de /api/observations', () => {
           controller.close();
         },
       });
-      const request = new Request(BASE, { method: 'POST', body: stream, duplex: 'half' } as RequestInit);
+      const request = new Request(BASE, { method: 'POST', body: stream, duplex: 'half', headers: { 'content-type': 'application/json' } } as RequestInit);
       expect(request.headers.get('content-length')).toBeNull();
       const response = await POST(request);
       expect(response.status).toBe(413);
@@ -106,8 +106,14 @@ describe('Route Handlers de /api/observations', () => {
     });
 
     it('413 si Content-Length ya anuncia más de 2 MB', async () => {
-      const request = new Request(BASE, { method: 'POST', body: '{}', headers: { 'Content-Length': String(3 * 1024 * 1024) } });
+      const request = new Request(BASE, { method: 'POST', body: '{}', headers: { 'Content-Length': String(3 * 1024 * 1024), 'content-type': 'application/json' } });
       expect((await POST(request)).status).toBe(413);
+    });
+
+    it('415 si el Content-Type no es application/json', async () => {
+      const response = await POST(new Request(BASE, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(validInput) }));
+      expect(response.status).toBe(415);
+      expect(await temp.read()).toHaveLength(3);
     });
 
     it('400 si el JSON está mal formado', async () => {

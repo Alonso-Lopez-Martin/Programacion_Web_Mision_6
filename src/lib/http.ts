@@ -50,6 +50,10 @@ export async function readJsonBody(
   request: Request,
   maxBytes: number,
 ): Promise<{ ok: true; body: unknown } | { ok: false; response: Response }> {
+  const contentType = request.headers.get('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    return { ok: false, response: jsonError(415, 'El cuerpo debe enviarse como application/json.') };
+  }
   try {
     return { ok: true, body: JSON.parse(await readBodyWithLimit(request, maxBytes)) };
   } catch (error) {
