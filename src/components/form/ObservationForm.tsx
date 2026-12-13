@@ -55,7 +55,16 @@ export function ObservationForm() {
   const focusSummary = () => setSummaryFocusRequest((n) => n + 1);
 
   useEffect(() => {
-    if (summaryFocusRequest > 0) summaryRef.current?.focus();
+    if (summaryFocusRequest === 0) return;
+    const summary = summaryRef.current;
+    if (!summary) return;
+    // preventScroll evita el salto brusco al enfocar; después, un único scroll suave y
+    // tras el reflow (requestAnimationFrame) para que no "suba y vuelva abajo".
+    summary.focus({ preventScroll: true });
+    const frame = requestAnimationFrame(() =>
+      summary.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+    );
+    return () => cancelAnimationFrame(frame);
   }, [summaryFocusRequest]);
 
   const onValid = async (values: ObservationFormValues) => {

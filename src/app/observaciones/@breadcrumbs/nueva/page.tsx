@@ -1,5 +1,4 @@
-import { SectionBreadcrumbs } from '@/components/layout/SectionBreadcrumbs';
-
+// "Nueva observación" no muestra migas: el título de la página ya lo indica.
 export default function NewObservationBreadcrumbs() {
-  return <SectionBreadcrumbs current="Nueva observación" />;
+  return null;
 }

@@ -1,8 +1,4 @@
-import { SectionBreadcrumbs } from '@/components/layout/SectionBreadcrumbs';
-import { CATEGORIES, parseCategoryParam } from '@/lib/catalog';
-
-// Migas de la galería: añaden la categoría filtrada si es válida.
-export default async function GalleryBreadcrumbs({ searchParams }: PageProps<'/observaciones'>) {
-  const { category } = parseCategoryParam((await searchParams).categoria);
-  return <SectionBreadcrumbs current={category ? CATEGORIES[category].label : undefined} />;
+// La galería no muestra migas: la propia página ya deja claro dónde estás.
+export default function GalleryBreadcrumbs() {
+  return null;
 }
