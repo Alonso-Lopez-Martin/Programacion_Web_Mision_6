@@ -110,7 +110,6 @@ export function ObservationForm() {
             state={state}
             isSubmitting={formState.isSubmitting}
             onRetry={submit}
-            onPublishAnother={clear}
           />
         </div>
       </form>

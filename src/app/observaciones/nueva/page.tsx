@@ -15,8 +15,9 @@ export default function NuevaObservacionPage() {
         <header className="flex flex-col gap-2">
           <h1 className="font-display text-3xl font-bold sm:text-4xl">Publicar una observación</h1>
           <p className="max-w-prose text-ink-muted">
-            Aporta tu captura a la red. Tu correo y tu teléfono se validan para poder contactarte, pero{' '}
-            <strong className="text-ink">nunca se publican</strong>.
+            Gracias por sumar tu mirada al archivo. Cada foto que compartes ayuda a construir, entre todos, un
+            mapa del cielo nocturno. Cuenta cómo hiciste tu toma y publícala: tu correo y tu teléfono solo sirven
+            para poder contactarte y <strong className="text-ink">nunca se publican</strong>.
           </p>
         </header>
         <ObservationForm />

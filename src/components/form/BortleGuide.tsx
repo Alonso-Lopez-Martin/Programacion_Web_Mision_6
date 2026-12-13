@@ -20,8 +20,8 @@ export function BortleGuide() {
         ))}
       </ul>
       <p className="border-t border-border pt-4 text-xs leading-relaxed text-ink-muted">
-        Reglas que comprueba el formulario: con smartphone, máximo 60 s de exposición; en cielo profundo con Bortle
-        mayor que 7, mínimo 30 s.
+        El tiempo de exposición es cuánto deja tu cámara entrando la luz. Los objetos tenues (nebulosas y galaxias)
+        necesitan exposiciones largas para aparecer; la Luna y los planetas, muy brillantes, se captan en segundos.
       </p>
     </aside>
   );

@@ -12,13 +12,19 @@ export function ObservationCard({ observation }: { observation: PublicObservatio
   return (
     <article className="group flex flex-1 flex-col">
       <div className="relative">
-        <ObservationImage
-          src={observation.imageUrl}
-          alt={`Astrofotografía «${observation.title}»`}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="aspect-4/3 transition-transform duration-500 group-hover:scale-[1.02]"
-        />
-        <div className="absolute left-3 top-3">
+        <Link
+          href={href}
+          aria-label={`Ver «${observation.title}»`}
+          className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+        >
+          <ObservationImage
+            src={observation.imageUrl}
+            alt={`Astrofotografía «${observation.title}»`}
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="aspect-4/3 transition-transform duration-500 group-hover:scale-[1.02]"
+          />
+        </Link>
+        <div className="pointer-events-none absolute left-3 top-3">
           <CategoryBadge category={observation.category} />
         </div>
       </div>

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ArchiveStatsPanel } from '@/components/home/ArchiveStatsPanel';
-import { HowItWorks } from '@/components/home/HowItWorks';
 import { LatestCaptures } from '@/components/home/LatestCaptures';
 import { buttonClasses } from '@/components/ui/buttonClasses';
 import { getArchiveStats } from '@/lib/archive-stats';
@@ -27,8 +26,8 @@ export default async function HomePage() {
             El cielo nocturno, <span className="bg-linear-to-r from-brand to-brand-gradient-end bg-clip-text text-transparent">fotografiado por todos</span>
           </h1>
           <p className="max-w-prose text-lg leading-relaxed text-ink-muted">
-            Aficionados de cualquier lugar comparten sus astrofotografías junto con la telemetría de cada toma: equipo,
-            exposición y calidad del cielo en la escala Bortle. Cada registro se valida antes de entrar en el archivo.
+            Aficionados de cualquier lugar comparten sus astrofotografías y cuentan cómo las tomaron: con qué equipo,
+            cuánta exposición y bajo qué cielo. Explora el archivo o súmate con tu propia captura.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/observaciones" className={buttonClasses('primary')}>
@@ -43,7 +42,6 @@ export default async function HomePage() {
       </section>
 
       <LatestCaptures observations={observations.slice(0, 3)} />
-      <HowItWorks />
     </div>
   );
 }

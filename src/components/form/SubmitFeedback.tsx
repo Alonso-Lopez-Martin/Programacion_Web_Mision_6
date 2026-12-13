@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonClasses';
 import { observationPath } from '@/lib/routes';
 import type { CreateState } from '@/hooks/useCreateObservation';
 
@@ -12,10 +13,9 @@ interface SubmitFeedbackProps {
   state: CreateState;
   isSubmitting: boolean;
   onRetry: () => void;
-  onPublishAnother: () => void;
 }
 
-export function SubmitFeedback({ state, isSubmitting, onRetry, onPublishAnother }: SubmitFeedbackProps) {
+export function SubmitFeedback({ state, isSubmitting, onRetry }: SubmitFeedbackProps) {
   const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -29,15 +29,12 @@ export function SubmitFeedback({ state, isSubmitting, onRetry, onPublishAnother 
           <strong>Observación publicada.</strong> «{state.created.title}» ya forma parte del archivo ciudadano.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href={observationPath(state.created.slug)} className="font-semibold underline underline-offset-2">
+          <Link href={observationPath(state.created.slug)} className={buttonClasses('primary')}>
             Ver su ficha
           </Link>
-          <Link href="/observaciones" className="font-semibold underline underline-offset-2">
+          <Link href="/observaciones" className={buttonClasses('secondary')}>
             Ir a la galería
           </Link>
-          <button type="button" onClick={onPublishAnother} className="font-semibold underline underline-offset-2">
-            Publicar otra
-          </button>
         </div>
       </Alert>
     );
