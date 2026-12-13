@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/**': ['./data/**'],
   },
+  // Next 16 genera un AGENTS.md (notas para IA) al ejecutar dev/build. No lo queremos en el repo.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;
