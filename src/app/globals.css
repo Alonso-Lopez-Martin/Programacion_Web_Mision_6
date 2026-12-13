@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/*
+  Tokens de diseño (heredados de la M5 y adaptados a una identidad espacial oscura).
+  Toda la interfaz usa utilidades de Tailwind generadas a partir de estos tokens.
+*/
+@theme inline {
+  --color-brand: #38bdf8;
+  --color-brand-hover: #7dd3fc;
+  --color-brand-contrast: #04111d;
+  --color-brand-gradient-end: #a78bfa;
+  --color-amber-orbit: #fbbf24;
+
+  --color-surface: #050810;
+  --color-surface-card: #0f1623;
+  --color-surface-subtle: #172133;
+  --color-ink: #f1f5f9;
+  --color-ink-muted: #a5b4c8;
+  --color-border: #1f2b3e;
+  --color-border-strong: #334155;
+
+  --color-space: #02040a;
+  --color-starlight: #f8fafc;
+  --color-nebula: #312e81;
+
+  --color-danger: #f87171;
+  --color-danger-surface: #2a1215;
+  --color-danger-border: #7f1d1d;
+  --color-success: #4ade80;
+  --color-success-surface: #0f2418;
+  --color-success-border: #166534;
+  --color-warning: #fbbf24;
+  --color-warning-surface: #2a2110;
+  --color-warning-border: #92400e;
+
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --radius-panel: 1rem;
+  --spacing-section: clamp(3rem, 6vw, 5rem);
+
+  --animate-fade-up: fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-twinkle: twinkle 6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(1.125rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-brand-contrast);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
