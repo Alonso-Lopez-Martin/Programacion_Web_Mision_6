@@ -40,7 +40,7 @@ export function ArchiveStatsPanel({ stats }: { stats: ArchiveStats }) {
       aria-labelledby="archivo-cifras"
       className="relative overflow-hidden rounded-panel border border-border bg-surface-card/80 shadow-2xl shadow-brand/10"
     >
-      {/* La Tierra vista desde el espacio: imagen completa como banda superior */}
+      {/* La Tierra vista desde el espacio: foto completa como banda superior */}
       <div className="relative aspect-video w-full">
         <Image
           src="/earth.webp"
@@ -50,7 +50,7 @@ export function ArchiveStatsPanel({ stats }: { stats: ArchiveStats }) {
           sizes="(min-width: 1024px) 40vw, 100vw"
           className="object-cover"
         />
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-surface-card to-transparent" />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-surface-card to-transparent" />
       </div>
 
       <div className="relative flex flex-col gap-6 p-6 pt-4">
