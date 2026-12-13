@@ -2,7 +2,7 @@
 
 // Cliente: React Hook Form necesita estado, eventos y foco del navegador.
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { FormProvider, useForm, type FieldPath } from 'react-hook-form';
 import { ErrorSummary } from '@/components/form/ErrorSummary';
 import { EventFieldset } from '@/components/form/EventFieldset';
@@ -46,26 +46,14 @@ export function ObservationForm() {
     // El foco va al resumen de errores, no al primer campo (ver focusSummary).
     shouldFocusError: false,
   });
-  const { handleSubmit, setError, setFocus, reset, formState } = methods;
+  const { handleSubmit, setError, reset, formState } = methods;
   const { state, create, clear } = useCreateObservation();
-  const summaryRef = useRef<HTMLDivElement>(null);
 
-  // Cada envío fallido pide mover el foco al resumen; el efecto lo hace tras pintarlo.
+  // Cada envío fallido incrementa este número; se pasa al resumen de errores como `revision`
+  // para que se enfoque y se desplace a la vista (el propio resumen hace el scroll).
   const [summaryFocusRequest, setSummaryFocusRequest] = useState(0);
   const focusSummary = () => setSummaryFocusRequest((n) => n + 1);
 
-  useEffect(() => {
-    if (summaryFocusRequest === 0) return;
-    const summary = summaryRef.current;
-    if (!summary) return;
-    // preventScroll evita el salto brusco al enfocar; después, un único scroll suave y
-    // tras el reflow (requestAnimationFrame) para que no "suba y vuelva abajo".
-    summary.focus({ preventScroll: true });
-    const frame = requestAnimationFrame(() =>
-      summary.scrollIntoView({ behavior: 'smooth', block: 'center' }),
-    );
-    return () => cancelAnimationFrame(frame);
-  }, [summaryFocusRequest]);
 
   const onValid = async (values: ObservationFormValues) => {
     const outcome = await create(values);
@@ -84,8 +72,12 @@ export function ObservationForm() {
   const submit = handleSubmit(onValid, focusSummary);
 
   const goToField = (field: string) => {
-    document.getElementById(FIELD_DOM_IDS[field] ?? field)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setFocus(field as FieldPath<ObservationFormInput>);
+    const input = document.getElementById(FIELD_DOM_IDS[field] ?? field);
+    // Enfocar sin provocar scroll (el input de la foto es sr-only y saltaría a 1 px),
+    // y luego desplazarse al elemento visible: la etiqueta del campo o el propio control.
+    input?.focus({ preventScroll: true });
+    const visible = input?.closest('label') ?? input;
+    visible?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const summaryErrors = Object.entries(formState.errors).map(([field, error]) => ({
@@ -103,7 +95,7 @@ export function ObservationForm() {
         className="flex flex-col gap-6"
       >
         {formState.submitCount > 0 && summaryErrors.length > 0 && (
-          <ErrorSummary ref={summaryRef} errors={summaryErrors} onSelect={goToField} />
+          <ErrorSummary revision={summaryFocusRequest} errors={summaryErrors} onSelect={goToField} />
         )}
 
         <ObserverFieldset />
