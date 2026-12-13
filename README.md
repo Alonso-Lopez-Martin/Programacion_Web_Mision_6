@@ -4,7 +4,8 @@ Misión 6 · Boss Final: Next.js — Web Development I.
 
 Archivo abierto de ciencia ciudadana: aficionados a la astronomía publican sus astrofotografías junto con la telemetría de cada toma (equipo, exposición, escala Bortle) y las consultan en una galería filtrable por categoría. Es la evolución del Archivo de Ciencia Ciudadana de la M4, rehecho como aplicación **Next.js 16 (App Router) + React 19 + Tailwind CSS v4 + TypeScript**, con su propio API en Route Handlers.
 
-**URL de producción:** _(pendiente de despliegue)_
+**URL de producción:** https://programacion-web-mision-6.vercel.app  
+_(En esta versión desplegada las observaciones nuevas no se guardan: ver «Modo demo» en la sección «Datos».)_
 
 ## Cómo probarlo
 
