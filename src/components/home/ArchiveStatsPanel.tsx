@@ -1,38 +1,86 @@
+import Image from 'next/image';
+import { Camera, Clock, Globe2, Layers, MoonStar } from 'lucide-react';
 import type { ArchiveStats } from '@/lib/archive-stats';
 
 function formatExposure(seconds: number): string {
   if (seconds < 60) return `${seconds} s`;
   const minutes = Math.round(seconds / 60);
-  return minutes < 60 ? `${minutes} min` : `${Math.round((minutes / 60) * 10) / 10} h`;
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.round((minutes / 60) * 10) / 10} h`;
+}
+
+// Traduce el Bortle medio a algo que un usuario entienda de un vistazo.
+function bortleLabel(value: number): string {
+  if (value <= 2.5) return 'cielos vírgenes';
+  if (value <= 4.5) return 'cielos rurales';
+  if (value <= 6.5) return 'periferia urbana';
+  return 'cielos de ciudad';
 }
 
 export function ArchiveStatsPanel({ stats }: { stats: ArchiveStats }) {
-  const items = [
-    { label: 'Capturas validadas', value: String(stats.total) },
-    { label: 'Países', value: String(stats.countries) },
-    { label: 'Categorías cubiertas', value: `${stats.categories} / 5` },
-    { label: 'Bortle medio', value: stats.averageBortle === null ? '—' : stats.averageBortle.toLocaleString('es-ES') },
-    { label: 'Exposición acumulada', value: formatExposure(stats.totalExposureSeconds) },
+  const secondary = [
+    { icon: Globe2, label: 'Países', value: String(stats.countries) },
+    { icon: Layers, label: 'Categorías', value: `${stats.categories} / 5` },
+    {
+      icon: MoonStar,
+      label: 'Cielo medio',
+      value: stats.averageBortle === null ? '—' : `Bortle ${stats.averageBortle.toLocaleString('es-ES')}`,
+      hint: stats.averageBortle === null ? undefined : bortleLabel(stats.averageBortle),
+    },
+    {
+      icon: Clock,
+      label: 'Luz acumulada',
+      value: formatExposure(stats.totalExposureSeconds),
+      hint: 'de exposición sumada',
+    },
   ];
 
   return (
     <section
-      aria-labelledby="telemetria-archivo"
-      className="relative overflow-hidden rounded-panel border border-border bg-surface-card/80 p-6 shadow-2xl shadow-brand/10"
+      aria-labelledby="archivo-cifras"
+      className="relative overflow-hidden rounded-panel border border-border bg-surface-card/80 shadow-2xl shadow-brand/10"
     >
-      <div aria-hidden="true" className="absolute -right-16 -top-16 size-48 rounded-full border border-brand/30" />
-      <div aria-hidden="true" className="absolute -right-8 -top-8 size-32 rounded-full border border-brand-gradient-end/30" />
-      <h2 id="telemetria-archivo" className="font-display text-sm font-semibold uppercase tracking-widest text-ink-muted">
-        Telemetría del archivo
-      </h2>
-      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5">
-        {items.map((item) => (
-          <div key={item.label} className="flex flex-col-reverse gap-1">
-            <dt className="text-xs text-ink-muted">{item.label}</dt>
-            <dd className="font-display text-3xl font-bold text-ink">{item.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {/* La Tierra vista desde el espacio: imagen completa como banda superior */}
+      <div className="relative aspect-video w-full">
+        <Image
+          src="/earth.webp"
+          alt=""
+          fill
+          aria-hidden="true"
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          className="object-cover"
+        />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-surface-card to-transparent" />
+      </div>
+
+      <div className="relative flex flex-col gap-6 p-6 pt-4">
+        <h2 id="archivo-cifras" className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-ink-muted">
+          El archivo en cifras
+        </h2>
+
+        <div className="flex flex-col gap-1">
+          <span className="bg-linear-to-r from-ink to-brand bg-clip-text font-display text-5xl font-bold leading-none text-transparent">
+            {stats.total}
+          </span>
+          <span className="flex items-center gap-2 text-sm text-ink-muted">
+            <Camera aria-hidden="true" className="size-4 shrink-0 text-brand" />
+            capturas validadas en el archivo
+          </span>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
+          {secondary.map(({ icon: Icon, label, value, hint }) => (
+            <div key={label} className="flex flex-col gap-1 bg-surface-card p-4">
+              <dt className="flex items-center gap-2 text-xs text-ink-muted">
+                <Icon aria-hidden="true" className="size-4 text-brand" />
+                {label}
+              </dt>
+              <dd className="font-display text-xl font-bold text-ink">{value}</dd>
+              {hint && <dd className="text-xs text-ink-muted">{hint}</dd>}
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }
