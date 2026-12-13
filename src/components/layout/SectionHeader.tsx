@@ -7,7 +7,7 @@ import { ArchiveStatus, ArchiveStatusSkeleton } from '@/components/layout/Archiv
 // fallo aquí tumbaría toda la sección en vez de dejar que cada página muestre el suyo.
 export function SectionHeader({ breadcrumbs }: { breadcrumbs: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-border pb-4 md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-3 border-b border-border pb-4 md:flex-row md:items-center md:justify-end">
       {breadcrumbs}
       <Suspense fallback={<ArchiveStatusSkeleton />}>
         <ArchiveStatus />
